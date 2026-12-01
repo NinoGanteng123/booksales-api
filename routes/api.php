@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\GenreController;
+use App\Http\Controllers\TransactionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -39,7 +40,14 @@ Route::middleware('auth:sanctum')->group(function () {
     });
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Admin-only routes (store, update, destroy)
+    // Customer-only routes (transactions store, show, update)
+    Route::middleware('role:customer')->group(function () {
+        Route::post('/transactions', [TransactionController::class, 'store']);
+        Route::get('/transactions/{id}', [TransactionController::class, 'show']);
+        Route::match(['put', 'post'], '/transactions/{id}', [TransactionController::class, 'update']);
+    });
+
+    // Admin-only routes (genres, authors, books store/update/destroy & transactions index/destroy)
     Route::middleware('role:admin')->group(function () {
         Route::post('/genres', [GenreController::class, 'store']);
         Route::match(['put', 'post'], '/genres/{id}', [GenreController::class, 'update']);
@@ -52,5 +60,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/books', [BookController::class, 'store']);
         Route::match(['put', 'post'], '/books/{id}', [BookController::class, 'update']);
         Route::delete('/books/{id}', [BookController::class, 'destroy']);
+
+        Route::get('/transactions', [TransactionController::class, 'index']);
+        Route::delete('/transactions/{id}', [TransactionController::class, 'destroy']);
     });
 });
