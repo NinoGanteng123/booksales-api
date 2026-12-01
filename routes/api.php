@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\GenreController;
@@ -17,20 +18,39 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
+// Authentication routes
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
 
+// Public read-only routes (index & show)
 Route::get('/genres', [GenreController::class, 'index']);
-Route::post('/genres', [GenreController::class, 'store']);
 Route::get('/genres/{id}', [GenreController::class, 'show']);
-Route::match(['put', 'post'], '/genres/{id}', [GenreController::class, 'update']);
-Route::delete('/genres/{id}', [GenreController::class, 'destroy']);
 
 Route::get('/authors', [AuthorController::class, 'index']);
-Route::post('/authors', [AuthorController::class, 'store']);
 Route::get('/authors/{id}', [AuthorController::class, 'show']);
-Route::match(['put', 'post'], '/authors/{id}', [AuthorController::class, 'update']);
-Route::delete('/authors/{id}', [AuthorController::class, 'destroy']);
 
 Route::get('/books', [BookController::class, 'index']);
+Route::get('/books/{id}', [BookController::class, 'show']);
+
+// Authenticated routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    // Admin-only routes (store, update, destroy)
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/genres', [GenreController::class, 'store']);
+        Route::match(['put', 'post'], '/genres/{id}', [GenreController::class, 'update']);
+        Route::delete('/genres/{id}', [GenreController::class, 'destroy']);
+
+        Route::post('/authors', [AuthorController::class, 'store']);
+        Route::match(['put', 'post'], '/authors/{id}', [AuthorController::class, 'update']);
+        Route::delete('/authors/{id}', [AuthorController::class, 'destroy']);
+
+        Route::post('/books', [BookController::class, 'store']);
+        Route::match(['put', 'post'], '/books/{id}', [BookController::class, 'update']);
+        Route::delete('/books/{id}', [BookController::class, 'destroy']);
+    });
+});
