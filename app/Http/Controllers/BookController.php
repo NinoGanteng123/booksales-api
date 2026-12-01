@@ -9,6 +9,11 @@ class BookController extends Controller
     public function index()
     {
         $books = Book::with(['genre', 'author'])->get();
-        return view('books', ['books' => $books]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Get all books',
+            'data' => $books,
+        ], 200);
     }
 }
